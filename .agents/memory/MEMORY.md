@@ -1,0 +1,2 @@
+- [Vite workflow port registration](vite-port-registration.md) — react-vite artifacts need their localPort in .replit [[ports]] or the workflow health-check always fails.
+- [Stdin keep-alive for Vite workflows](vite-stdin.md) — Vite v6+ exits when stdin closes in non-TTY; use `tail -f /dev/null |` pipe in the dev script.
