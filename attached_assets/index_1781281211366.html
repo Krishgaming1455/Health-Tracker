@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitForge — Smart Gym & Diet Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<!-- Loading overlay — outside all screens -->
+<div id="loading-overlay" style="display:none;position:fixed;inset:0;background:rgba(10,10,15,.95);z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:16px">
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--accent)">FIT<span style="color:var(--accent2)">FORGE</span></div>
+  <div style="display:flex;gap:7px">
+    <div style="width:8px;height:8px;border-radius:50%;background:var(--accent);animation:ldBounce 1s ease infinite"></div>
+    <div style="width:8px;height:8px;border-radius:50%;background:var(--accent);animation:ldBounce 1s ease infinite;animation-delay:.15s"></div>
+    <div style="width:8px;height:8px;border-radius:50%;background:var(--accent);animation:ldBounce 1s ease infinite;animation-delay:.3s"></div>
+  </div>
+  <div style="font-size:12px;color:var(--muted)">Loading your data…</div>
+</div>
+
+<div id="screen-auth" class="screen active">
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px">
+    <div class="card" style="max-width:400px;width:100%;padding:40px">
+      <div style="text-align:center;margin-bottom:30px">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:2px;color:var(--accent);margin-bottom:8px">FIT<span style="color:var(--accent2)">FORGE</span></div>
+        <div style="color:var(--muted);font-size:13px">Smart Gym & Diet Planner</div>
+      </div>
+
+      <!-- SIGNUP FORM -->
+      <div id="auth-signup-form">
+        <h2 style="text-align:center;margin-bottom:20px;font-size:18px">Create Account</h2>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" id="auth-signup-email" type="email" placeholder="your@email.com" onkeydown="if(event.key==='Enter')handleSignup()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div style="position:relative">
+            <input class="form-input" id="auth-signup-password" type="password" placeholder="Min 6 characters" onkeydown="if(event.key==='Enter')handleSignup()" style="padding-right:44px">
+            <button type="button" onclick="togglePwdVisibility('auth-signup-password',this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px">👁</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <div style="position:relative">
+            <input class="form-input" id="auth-signup-confirm" type="password" placeholder="Confirm password" onkeydown="if(event.key==='Enter')handleSignup()" style="padding-right:44px">
+            <button type="button" onclick="togglePwdVisibility('auth-signup-confirm',this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px">👁</button>
+          </div>
+        </div>
+        <div id="auth-signup-error" class="auth-error"></div>
+        <button class="btn-primary btn-full" onclick="handleSignup()">🚀 Create Account</button>
+        <div class="auth-toggle-text">
+          <span>Already have an account? </span>
+          <button class="auth-toggle-btn" onclick="toggleAuthMode()">Login</button>
+        </div>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="auth-login-form" style="display:none">
+        <h2 style="text-align:center;margin-bottom:20px;font-size:18px">Login</h2>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" id="auth-login-email" type="email" placeholder="your@email.com" onkeydown="if(event.key==='Enter')handleLogin()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div style="position:relative">
+            <input class="form-input" id="auth-login-password" type="password" placeholder="Your password" onkeydown="if(event.key==='Enter')handleLogin()" style="padding-right:44px">
+            <button type="button" onclick="togglePwdVisibility('auth-login-password',this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px">👁</button>
+          </div>
+        </div>
+        <div id="auth-login-error" class="auth-error"></div>
+        <button class="btn-primary btn-full" onclick="handleLogin()">🔓 Login</button>
+        <div class="auth-toggle-text">
+          <span>No account? </span>
+          <button class="auth-toggle-btn" onclick="toggleAuthMode()">Sign Up</button>
+        </div>
+      </div>
+
+      <!-- GUEST MODE OPTION -->
+      <div class="guest-mode-note">
+        <div class="guest-mode-note-text">Or continue as guest</div>
+        <button class="btn-secondary btn-full" style="margin-left:0" onclick="loginAsGuest()">Continue as Guest</button>
+        <div class="guest-warning">💡 Guest data is temporary — create an account to save across devices</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="site-header" style="display:none" id="main-header">
+  <a class="logo" onclick="showScreen('home')">FIT<span>FORGE</span></a>
+  <nav class="nav-tabs" id="desktop-nav">
+    <button class="nav-tab active" onclick="showScreen('home')">Home</button>
+    <button class="nav-tab" onclick="showScreen('profile')">Profile</button>
+    <button class="nav-tab" onclick="showScreen('gym')">Gym Tracker</button>
+    <button class="nav-tab" onclick="showScreen('diet')">Diet Plan</button>
+    <button class="nav-tab" onclick="showScreen('recovery')">Recovery Desk</button>
+    <button class="nav-tab" onclick="showScreen('myths')">Myths</button>
+  </nav>
+  <div class="auth-header-right">
+    <span class="auth-user-display" id="auth-user-display"></span>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<div class="mobile-nav" id="mobile-nav" style="display:none">
+  <div class="mobile-user-bar" id="mobile-user-bar">
+    <span id="mobile-user-display">👤</span>
+    <button onclick="logout()" style="background:rgba(255,68,102,.15);border:1px solid rgba(255,68,102,.3);color:#ff4466;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif">Logout</button>
+  </div>
+  <div class="mobile-nav-inner">
+    <button class="mobile-nav-btn active" onclick="showScreen('home')"><span class="icon">🏠</span>Home</button>
+    <button class="mobile-nav-btn" onclick="showScreen('profile')"><span class="icon">📊</span>Profile</button>
+    <button class="mobile-nav-btn" onclick="showScreen('gym')"><span class="icon">💪</span>Gym</button>
+    <button class="mobile-nav-btn" onclick="showScreen('diet')"><span class="icon">🥗</span>Diet</button>
+    <button class="mobile-nav-btn" onclick="showScreen('recovery')"><span class="icon">🩹</span>Recovery</button>
+  </div>
+</div>
+
+<!-- ===== HOME ===== -->
+<div id="screen-home" class="screen">
+  <div style="padding:96px 20px 56px;text-align:center;background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(240,255,68,.07),transparent)">
+    <div style="max-width:1080px;margin:0 auto">
+      <div style="display:inline-block;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:5px 15px;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--accent2);margin-bottom:18px;letter-spacing:1px">🏋️ SMART FITNESS PLANNER v4.0 — MULTI-USER</div>
+      <h1 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(54px,10vw,114px);line-height:.93;letter-spacing:2px;margin-bottom:18px">BUILD YOUR<br><span style="color:var(--accent)">BEST BODY</span></h1>
+      <p style="color:var(--muted);font-size:16px;max-width:520px;margin:0 auto 32px;line-height:1.6">Your fitness data is now saved. Login to any device, access your progress anywhere. Personalized diet, workouts, and recovery protocols.</p>
+      <button class="btn-primary" onclick="showScreen('profile')">🚀 Start My Plan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PROFILE ===== -->
+<div id="screen-profile" class="screen">
+  <div style="background:linear-gradient(135deg,rgba(240,255,68,.06),transparent);padding:48px 20px 28px">
+    <div class="container">
+      <h1 style="font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:2px">YOUR<br><span style="color:var(--accent)">PROFILE</span></h1>
+      <p style="color:var(--muted);margin-top:8px">Track your body metrics and goals</p>
+    </div>
+  </div>
+  <div class="container section">
+    <div class="card" style="margin-bottom:28px">
+      <h3 style="font-size:15px;margin-bottom:16px">👤 Personal Details</h3>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Name</label><input class="form-input" id="p-name" placeholder="Your name" onchange="updateAuthDisplay();autoSave()"></div>
+        <div class="form-group"><label class="form-label">Age</label><input class="form-input" id="p-age" type="number" placeholder="25" min="13" max="80" onchange="syncProfileToDiet();autoSave()"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Weight (kg)</label><input class="form-input" id="p-weight" type="number" placeholder="70" min="30" max="200" onchange="calcBMI(); autoSave()"></div>
+        <div class="form-group"><label class="form-label">Height (cm)</label><input class="form-input" id="p-height" type="number" placeholder="175" min="120" max="240" onchange="calcBMI(); autoSave()"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Primary Goal</label>
+        <div class="tag-group" id="goal-tags">
+          <div class="tag" onclick="selectTag(this,'goal'); autoSave()">💪 Gain Muscle &amp; Weight</div>
+          <div class="tag" onclick="selectTag(this,'goal'); autoSave()">🔥 Lose Fat (Preserve Muscle)</div>
+          <div class="tag" onclick="selectTag(this,'goal'); autoSave()">⚡ Get Stronger</div>
+          <div class="tag" onclick="selectTag(this,'goal'); autoSave()">🏃 Improve Athletic Performance</div>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Injury History (Select all that apply)</label>
+        <div class="tag-group" id="injury-tags">
+          <div class="tag" onclick="toggleTag(this); autoSave()">🔴 Back Pain</div>
+          <div class="tag" onclick="toggleTag(this); autoSave()">🦵 Knee Issues</div>
+          <div class="tag" onclick="toggleTag(this); autoSave()">💪 Shoulder Issues</div>
+          <div class="tag" onclick="toggleTag(this); autoSave()">🤕 None</div>
+        </div>
+      </div>
+    </div>
+    <div id="profile-results"></div>
+    <button class="btn-primary btn-full" onclick="generateAIAdvice()">🤖 Get AI Analysis (Optional)</button>
+  </div>
+</div>
+
+<!-- ===== GYM TRACKER ===== -->
+<div id="screen-gym" class="screen">
+  <div style="background:linear-gradient(135deg,rgba(68,255,136,.06),transparent);padding:48px 20px 28px">
+    <div class="container">
+      <h1 style="font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:2px">GYM<br><span style="color:var(--accent2)">TRACKER</span></h1>
+      <p style="color:var(--muted);margin-top:8px">PPL Split — Daily sync · Week A/B rotation</p>
+      <!-- TODAY BANNER -->
+      <div id="today-banner" style="margin-top:18px;padding:14px 18px;background:rgba(68,255,204,.08);border:1px solid rgba(68,255,204,.25);border-radius:12px;display:inline-flex;align-items:center;gap:12px">
+        <span style="font-size:22px" id="today-icon">💪</span>
+        <div>
+          <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.8px">TODAY</div>
+          <div style="font-size:15px;font-weight:700;color:var(--accent2)" id="today-label">Loading...</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px" id="today-week-label"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="container section">
+    <!-- PPL Tabs -->
+    <div class="sub-tabs">
+      <button class="sub-tab ppl-tab active" onclick="switchPPL('push',this)" id="tab-push">💪 PUSH</button>
+      <button class="sub-tab ppl-tab" onclick="switchPPL('pull',this)" id="tab-pull">🔥 PULL</button>
+      <button class="sub-tab ppl-tab" onclick="switchPPL('legs',this)" id="tab-legs">🦵 LEGS</button>
+    </div>
+
+    <!-- PUSH -->
+    <div class="ppl-panel active" id="ppl-push">
+      <div class="info-box">💡 <strong>Push Day:</strong> Incline pressing reduces shoulder impingement risk. Week A = dumbbell focus. Week B = barbell + cables. Always finish with Face Pulls on push day to balance shoulder health.</div>
+      <!-- Warmup -->
+      <div id="warmup-push"></div>
+      <div class="workout-progress"><div class="workout-progress-fill" id="push-progress" style="width:0%"></div></div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:16px" id="push-progress-label">0 / 8 exercises completed</p>
+      <div id="push-exercises"></div>
+    </div>
+
+    <!-- PULL -->
+    <div class="ppl-panel" id="ppl-pull" style="display:none">
+      <div class="info-box">💡 <strong>Pull Day:</strong> Face Pulls are mandatory every session — they reverse desk posture. Week A = cable machine focus. Week B = barbell rows + pull-ups. Don't skip the rear delt work.</div>
+      <!-- Warmup -->
+      <div id="warmup-pull"></div>
+      <div class="workout-progress"><div class="workout-progress-fill" id="pull-progress" style="width:0%"></div></div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:16px" id="pull-progress-label">0 / 8 exercises completed</p>
+      <div id="pull-exercises"></div>
+    </div>
+
+    <!-- LEGS -->
+    <div class="ppl-panel" id="ppl-legs" style="display:none">
+      <div class="info-box">💡 <strong>Legs Day:</strong> Box Squats protect knees. Romanian Deadlifts are a hip hinge — not a lower-back exercise. Week A = machine + dumbbell focus. Week B = barbell squat + rack work.</div>
+      <!-- Warmup -->
+      <div id="warmup-legs"></div>
+      <div class="workout-progress"><div class="workout-progress-fill" id="legs-progress" style="width:0%"></div></div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:16px" id="legs-progress-label">0 / 8 exercises completed</p>
+      <div id="legs-exercises"></div>
+    </div>
+
+    <!-- WEEKLY SPLIT ACCORDION -->
+    <div style="margin-top:44px">
+      <p class="section-title" style="margin-bottom:6px">WEEKLY <span>SPLIT</span></p>
+      <p class="section-sub" style="margin-bottom:20px">6-day schedule — tap any day to expand</p>
+      <div id="weekly-split"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DIET PLAN ===== -->
+<div id="screen-diet" class="screen">
+  <div style="background:linear-gradient(135deg,rgba(240,255,68,.06),transparent);padding:48px 20px 28px">
+    <div class="container">
+      <h1 style="font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:2px">SMART<br><span style="color:var(--accent)">DIET PLAN</span></h1>
+      <p style="color:var(--muted);margin-top:8px">Portions calculated from your weight and goal</p>
+    </div>
+  </div>
+  <div class="container section">
+    <!-- Controls -->
+    <div class="card" style="margin-bottom:24px">
+      <h3 style="font-size:15px;margin-bottom:16px">⚙️ Generate Your Personalised Diet</h3>
+      <div class="form-row" style="margin-bottom:12px">
+        <div class="form-group" style="margin:0"><label class="form-label">Your Weight (kg)</label><input class="form-input" id="diet-weight" type="number" placeholder="70" min="30" max="200" onchange="autoSave()"></div>
+        <div class="form-group" style="margin:0"><label class="form-label">Your Goal</label>
+          <select class="form-select" id="diet-goal" onchange="autoSave()">
+            <option value="gain">Gain Muscle &amp; Weight</option>
+            <option value="loss">Lose Fat (Preserve Muscle)</option>
+            <option value="strength">Get Stronger</option>
+            <option value="maintenance">Stay Fit / Maintain</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="margin:0"><label class="form-label">Activity Level</label>
+          <select class="form-select" id="diet-activity" onchange="autoSave()">
+            <option value="light">Light (1–2 gym days)</option>
+            <option value="moderate" selected>Moderate (3–4 gym days)</option>
+            <option value="active">Active (5–6 gym days)</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0"><label class="form-label">Diet Type</label>
+          <select class="form-select" id="diet-type" onchange="autoSave()">
+            <option value="veg">Pure Vegetarian</option>
+            <option value="egg">Veg + Eggs</option>
+            <option value="nonveg" selected>Veg + Chicken / Fish</option>
+            <option value="fullnonveg">Full Non-Veg</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-primary btn-full" style="margin-top:14px" onclick="generateDietPlan()">🥗 Calculate My Diet Plan</button>
+    </div>
+    <!-- Macro summary -->
+    <div id="diet-macro-summary" style="display:none;margin-bottom:24px">
+      <div class="stat-strip" id="diet-stats"></div>
+      <div class="info-box" id="diet-logic-note"></div>
+    </div>
+    <!-- Meals -->
+    <div id="diet-meals-output">
+      <div style="text-align:center;padding:48px 20px;color:var(--muted)"><div style="font-size:52px;margin-bottom:14px">🥗</div><p>Enter your details above and click Calculate to see your personalised meal plan</p></div>
+    </div>
+    <!-- Food tracker section -->
+    <div style="margin-top:44px">
+      <p class="section-title" style="margin-bottom:6px">FOOD <span>TRACKER</span></p>
+      <p class="section-sub" style="margin-bottom:20px">Search and add any food to track today's intake</p>
+      <div class="food-search-wrap">
+        <input class="food-search" id="food-search-input" placeholder="🔍 Search food… rice, eggs, chicken, banana, dal" oninput="searchFood()" onkeydown="if(event.key==='Enter')searchFood()" autocomplete="off">
+        <div class="food-suggestions" id="food-suggestions" style="display:none"></div>
+      </div>
+      <div class="cal-ring-wrap" style="position:relative;width:170px;height:170px;margin:0 auto 20px">
+        <svg class="ring-svg" width="170" height="170" viewBox="0 0 170 170">
+          <circle class="ring-bg" cx="85" cy="85" r="68"/>
+          <circle id="cal-ring" class="ring-fill" cx="85" cy="85" r="68" stroke="var(--accent)" stroke-dasharray="427" stroke-dashoffset="427"/>
+        </svg>
+        <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center">
+          <div id="cal-consumed" style="font-family:'Bebas Neue',sans-serif;font-size:34px;color:var(--accent);line-height:1">0</div>
+          <div style="font-size:11px;color:var(--muted)">/ <span id="cal-target-display">2800</span> kcal</div>
+          <div id="cal-remaining-display" style="font-size:10px;color:var(--accent2);margin-top:3px">2800 left</div>
+        </div>
+      </div>
+      <div class="nutrition-grid">
+        <div class="nutrition-item"><div class="nutrition-label">Protein</div><div class="nutrition-value" id="nt-prot" style="color:var(--green)">0</div><div class="nutrition-unit">g / <span id="nt-prot-t">100</span>g</div><div class="progress-bar"><div class="progress-fill" id="pb-prot" style="width:0%;background:var(--green)"></div></div></div>
+        <div class="nutrition-item"><div class="nutrition-label">Carbs</div><div class="nutrition-value" id="nt-carb" style="color:var(--accent)">0</div><div class="nutrition-unit">g</div><div class="progress-bar"><div class="progress-fill" id="pb-carb" style="width:0%;background:var(--accent)"></div></div></div>
+        <div class="nutrition-item"><div class="nutrition-label">Fat</div><div class="nutrition-value" id="nt-fat" style="color:var(--accent3)">0</div><div class="nutrition-unit">g</div><div class="progress-bar"><div class="progress-fill" id="pb-fat" style="width:0%;background:var(--accent3)"></div></div></div>
+        <div class="nutrition-item"><div class="nutrition-label">Fiber</div><div class="nutrition-value" id="nt-fiber" style="color:var(--blue)">0</div><div class="nutrition-unit">/ 30g</div><div class="progress-bar"><div class="progress-fill" id="pb-fiber" style="width:0%;background:var(--blue)"></div></div></div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h3 style="font-size:14px;margin-bottom:6px">💊 Vitamins &amp; Minerals</h3>
+        <div id="vit-display"></div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <h3 style="font-size:14px">📋 Today's Log</h3>
+          <button onclick="clearFoodLog()" style="background:rgba(255,68,102,.08);border:1px solid rgba(255,68,102,.2);color:var(--red);padding:5px 12px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:700">Clear All</button>
+        </div>
+        <div id="food-log-list"><div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">Search and add foods above to track today</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RECOVERY DESK ===== -->
+<div id="screen-recovery" class="screen">
+  <div style="background:linear-gradient(135deg,rgba(255,107,68,.06),transparent);padding:48px 20px 28px">
+    <div class="container">
+      <h1 style="font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:2px">RECOVERY<br><span style="color:var(--accent3)">DESK</span></h1>
+      <p style="color:var(--muted);margin-top:8px">Problem area protocols with safe substitutions</p>
+    </div>
+  </div>
+  <div class="container section">
+    <div class="card" style="margin-bottom:22px">
+      <p class="form-label" style="margin-bottom:10px">Step 1 — Select Problem Area</p>
+      <div class="recovery-select-row">
+        <button class="recovery-area-btn active" onclick="setRecoveryArea('back',this)">🔴 Lower Back</button>
+        <button class="recovery-area-btn" onclick="setRecoveryArea('knees',this)">🦵 Knees</button>
+        <button class="recovery-area-btn" onclick="setRecoveryArea('shoulders',this)">💪 Shoulders</button>
+      </div>
+      <p class="form-label" style="margin-bottom:10px;margin-top:16px">Step 2 — Select Pain Type</p>
+      <div class="recovery-type-row">
+        <button class="recovery-type-btn active doms" onclick="setRecoveryType('doms',this)">😣 Muscle Soreness (DOMS)<br><small style="font-weight:400;font-size:10px">Generalised ache 24–48h after training</small></button>
+        <button class="recovery-type-btn acute" onclick="setRecoveryType('acute',this)">⚡ Acute Joint Pain<br><small style="font-weight:400;font-size:10px">Sharp / stabbing during or after exercise</small></button>
+      </div>
+    </div>
+    <div id="recovery-protocol-output"></div>
+  </div>
+</div>
+
+<!-- ===== MYTHS ===== -->
+<div id="screen-myths" class="screen">
+  <div style="background:linear-gradient(135deg,rgba(170,68,255,.06),transparent);padding:48px 20px 28px">
+    <div class="container">
+      <h1 style="font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:2px">MYTHS<br><span style="color:var(--purple)">& FACTS</span></h1>
+      <p style="color:var(--muted);margin-top:8px">Common fitness myths debunked with science</p>
+    </div>
+  </div>
+  <div class="container section"><div id="myths-grid"></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/diet.js"></script>
+<script src="js/gym.js"></script>
+<script src="js/recovery.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>
